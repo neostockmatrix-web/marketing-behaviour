@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAS v9 | MFD Lead Machine</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="marketing behaviour.css">
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">DAS <em>v9</em> · <span style="color:var(--t3);font-weight:400;font-size:.85rem">MFD Lead Machine</span></div>
+  <div class="modes">
+    <button class="mp on-normal" id="m-normal"   onclick="setMode('normal')">Normal</button>
+    <button class="mp"           id="m-power"    onclick="setMode('power')">⚡ Power ×1.5</button>
+    <button class="mp"           id="m-survival" onclick="setMode('survival')">🛡 Survival</button>
+  </div>
+  <div class="topdate" id="topdate">—</div>
+</div>
+
+<!-- BANNERS -->
+<div class="banner ban-s" id="ban-s"><span class="blink">◉</span><span><strong>SURVIVAL MODE.</strong> 60% minimum. 3 calls · 1 post · 1 referral ask. Non-negotiable.</span></div>
+<div class="banner ban-f" id="ban-f"><span class="blink">▲</span><span><strong>FORCED CONSTRAINT ACTIVE.</strong> 2 consecutive weeks below 60%. Minimum standards auto-escalated.</span></div>
+
+<!-- TODAY FOCUS -->
+<div class="today-bar">
+  <div class="tf-lbl">TODAY</div>
+  <div class="tf-txt" id="tf-txt">Loading...</div>
+</div>
+
+<!-- SEASONAL ALERT -->
+<div class="seasonal-bar" id="sea-bar">
+  <div class="sea-icon" id="sea-icon">📅</div>
+  <div class="sea-body">
+    <div class="sea-title" id="sea-title">Seasonal Intelligence</div>
+    <div class="sea-txt" id="sea-txt"></div>
+    <div class="sea-script" id="sea-script"></div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('dashboard',this)">📊 Dashboard</div>
+  <div class="tab" onclick="switchTab('seasonal',this)">📅 Seasonal Intel</div>
+  <div class="tab" onclick="switchTab('content',this)">✍ Content Ideas</div>
+  <div class="tab" onclick="switchTab('lifeevents',this)">🎯 Life Events</div>
+  <div class="tab" onclick="switchTab('review',this)">🔁 Weekly Review</div>
+  <div class="tab" onclick="switchTab('data',this)">💾 Save Data</div>
+</div>
+
+<!-- ═══════════════ DASHBOARD PANEL ═══════════════ -->
+<div class="panel active" id="tab-dashboard">
+
+  <!-- PIPELINE DRY PREDICTOR -->
+  <div style="margin-top:20px" class="slbl">Pipeline Dryness Predictor</div>
+  <div class="predictor" id="predictor">
+    <div class="pred-row">
+      <div class="pred-left">
+        <div class="pred-tag" id="pred-tag">Forecasting...</div>
+        <div class="pred-verdict" id="pred-verdict">Enter data to predict</div>
+        <div class="pred-txt" id="pred-txt">Your lead tracker has a 3–4 week lag from your marketing activity. What you do this week shows up as leads next month.</div>
+      </div>
+      <div>
+        <div class="pred-days" id="pred-days">—</div>
+        <div class="pred-days-lbl">days to dry</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAG WARNING -->
+  <div class="lag-box" id="lag-box">
+    <div style="font-size:.88rem;font-weight:700;margin-bottom:4px" id="lag-title">⏱ Lag Warning</div>
+    <div style="font-size:.85rem;line-height:1.6" id="lag-txt"></div>
+  </div>
+
+  <!-- DAILY TRIGGERS -->
+  <div class="slbl">Today's Non-Negotiables</div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-head">
+      <div class="card-title">Did you do these today?</div>
+      <span class="bdg br" id="dt-badge">0 / 4</span>
+    </div>
+    <div class="dtg" id="dtg"></div>
+    <div style="font-size:.85rem;color:var(--t3);text-align:center;padding-top:4px" id="dt-note">Tap to mark. These are the minimum acts that keep your pipeline alive.</div>
+  </div>
+
+  <!-- SCORE ROW -->
+  <div class="slbl">Weekly Score</div>
+  <div class="score-row">
+    <div class="score-main">
+      <div class="score-big" id="score-big">0<span style="font-size:1.8rem;color:var(--t3)">%</span></div>
+      <div class="score-lbl" id="score-lbl">—</div>
+    </div>
+    <div class="stat-c">
+      <div class="stat-lbl">🔥 Streak</div>
+      <div class="stat-big" id="streak-big" style="color:var(--y)">0</div>
+      <div class="stat-sub" id="streak-sub">weeks at 80%+</div>
+    </div>
+    <div class="stat-c">
+      <div class="stat-lbl">⚡ Momentum</div>
+      <div class="stat-big" id="mom-big" style="color:var(--b)">0</div>
+      <span class="bdg br" id="risk-bdg" style="margin-top:8px;display:inline-block">HIGH RISK</span>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="slbl">Weekly Distribution</div>
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">What did you execute this week?</div>
+      <span class="bdg br" id="done-bdg">0 / 5</span>
+    </div>
+    <div id="metrics-wrap"></div>
+    <div class="aum-row">
+      <span class="aum-lbl">₹ AUM / Premium Added this week</span>
+      <input type="number" class="aum-in" id="aum" value="0" oninput="saveAum();calc()">
+    </div>
+  </div>
+
+  <!-- CONVERSION -->
+  <div class="slbl">Conversion Funnel</div>
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Meetings → Proposals → Closures</div>
+      <span class="bdg bb">Sales Funnel</span>
+    </div>
+    <div class="tip">If calls are high but conversion is low, the problem is your <strong>message</strong>, not your effort. MFDs who lead with client fears convert 3× better than those who lead with products. Track this weekly — the pattern reveals your real bottleneck.</div>
+    <div class="conv3">
+      <div class="cvc"><div class="cvl">Meetings</div><div class="cvctrl"><button class="adj" onclick="adjConv('meets',-1)">−</button><div class="cvn" id="cv-meets">0</div><button class="adj" onclick="adjConv('meets',1)">+</button></div></div>
+      <div class="cvc"><div class="cvl">Proposals</div><div class="cvctrl"><button class="adj" onclick="adjConv('props',-1)">−</button><div class="cvn" id="cv-props">0</div><button class="adj" onclick="adjConv('props',1)">+</button></div></div>
+      <div class="cvc"><div class="cvl">Closures</div><div class="cvctrl"><button class="adj" onclick="adjConv('close',-1)">−</button><div class="cvn" id="cv-close">0</div><button class="adj" onclick="adjConv('close',1)">+</button></div></div>
+    </div>
+    <div class="cvres">
+      <div>
+        <div style="font-family:var(--mono);font-size:.68rem;color:var(--t3);letter-spacing:1.5px;margin-bottom:6px">CONVERSION RATE</div>
+        <div class="cvrate" id="cv-rate" style="color:var(--t3)">—</div>
+      </div>
+      <div class="cvfun" id="cv-fun">Enter data above</div>
+    </div>
+    <div class="cv-insight" id="cv-insight"></div>
+  </div>
+
+  <!-- ARCHETYPE -->
+  <div class="slbl">Execution Personality</div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">Your Pattern Diagnosis</div><span class="bdg bg">Live</span></div>
+    <div class="tip">Your <strong>patterns reveal your blocks.</strong> Where you consistently avoid = where fear runs your calendar. This is not judgment — it is data. Use it.</div>
+    <div class="arch" id="arch-box">
+      <div class="arch-tag">Current Archetype</div>
+      <div class="arch-name" id="arch-name">Enter data to diagnose</div>
+      <div class="arch-desc" id="arch-desc">Log your distribution data above and your execution archetype will appear automatically based on your patterns.</div>
+      <div class="arch-fix" id="arch-fix" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- MONTHLY INTEL -->
+  <div class="slbl">Monthly Intelligence</div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">4-Week Rolling View</div><span class="bdg bb">Trend · Volatility</span></div>
+    <div class="tip"><strong>AUM compounds monthly, not weekly.</strong> One great week is noise. Four consistent weeks is signal. Your volatility score tells you if you have a business or just occasional hustle.</div>
+    <div class="trend4">
+      <div class="tc"><div class="tv" id="roll-avg" style="color:var(--t3)">—</div><div class="tl">4-Wk Avg</div></div>
+      <div class="tc"><div class="tv" id="trend-arrow" style="font-size:2rem">—</div><div class="tl">Trend</div></div>
+      <div class="tc"><div class="tv" id="vol-val" style="color:var(--t3)">—</div><div class="tl">Volatility σ</div></div>
+      <div class="tc"><div class="tv" id="best-val" style="color:var(--g)">—</div><div class="tl">Best Week</div></div>
+    </div>
+    <div class="vol-box" id="vol-box"></div>
+    <div class="consec-box" id="consec-box"></div>
+    <div id="hist-rows"></div>
+    <div class="chart-wrap"><canvas id="chart"></canvas></div>
+  </div>
+
+  <!-- PARTNER NOTES -->
+  <div class="slbl">Partner Intelligence</div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">CAs · Doctors · Real Estate</div><span class="bdg bb">B2B Channel</span></div>
+    <div class="tip"><strong>One CA with 200 HNI clients = 5 years of Instagram posts.</strong> A doctor with a clinic full of patients with no health cover = your next 20 insurance clients. Cultivate these relationships like investments — slowly, consistently, forever.</div>
+    <textarea class="nta" id="notes" placeholder="CA Mehta — called Mon, send tax report this Fri&#10;Dr. Sinha — referred Priya, send thank-you note&#10;Builder ARG — NRI client pool discussion, meet Mar 10..." oninput="saveNotes()"></textarea>
+  </div>
+
+  <!-- ALERTS -->
+  <div class="slbl">System Alerts</div>
+  <div class="card alert-card">
+    <div class="card-head">
+      <div class="card-title">What needs your attention now</div>
+      <span class="bdg br" id="alert-cnt" style="display:none"></span>
+    </div>
+    <div id="alerts-body"></div>
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="btn-row">
+    <button class="btn btng" onclick="tryCloseWeek()">🔒 Lock This Week</button>
+    <button class="btn btnb btnd" onclick="exportSummary()">📋 Copy Summary</button>
+    <button class="btn btnd" onclick="calc()">⟳ Sync</button>
+    <button class="btn btnd" onclick="startNewWeek()">🔄 New Week</button>
+  </div>
+</div>
+
+<!-- ═══════════════ SEASONAL PANEL ═══════════════ -->
+<div class="panel" id="tab-seasonal">
+  <div style="margin-top:20px" class="slbl">India MFD Seasonal Calendar</div>
+  <div class="tip" style="margin-bottom:14px"><strong>Every month has a lead opportunity hiding in plain sight.</strong> Most MFDs market all year the same way. The top advisors treat January–March like a sprint, April–June like a harvest, and the rest as relationship-building. Know the calendar. Use it.</div>
+  <div class="month-grid" id="month-grid"></div>
+</div>
+
+<!-- ═══════════════ CONTENT PANEL ═══════════════ -->
+<div class="panel" id="tab-content">
+  <div style="margin-top:20px" class="slbl">52-Week Content Engine</div>
+  <div class="tip" style="margin-bottom:14px"><strong>Blank page is the enemy of consistency.</strong> Every week here has a ready post idea. Your job: pick the one that resonates with your audience this week, write 3–5 lines in your own voice, and post. No perfection. Just presence.</div>
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap" id="content-filter">
+    <button class="btn btnd" style="grid-column:unset;padding:7px 14px;font-size:.75rem" onclick="filterContent('all',this)">All Topics</button>
+    <button class="btn btnd" style="grid-column:unset;padding:7px 14px;font-size:.75rem" onclick="filterContent('mf',this)">Mutual Funds</button>
+    <button class="btn btnd" style="grid-column:unset;padding:7px 14px;font-size:.75rem" onclick="filterContent('ins',this)">Insurance</button>
+    <button class="btn btnd" style="grid-column:unset;padding:7px 14px;font-size:.75rem" onclick="filterContent('tax',this)">Tax / Planning</button>
+    <button class="btn btnd" style="grid-column:unset;padding:7px 14px;font-size:.75rem" onclick="filterContent('beh',this)">Behavior</button>
+  </div>
+  <div id="content-ideas"></div>
+</div>
+
+<!-- ═══════════════ LIFE EVENTS PANEL ═══════════════ -->
+<div class="panel" id="tab-lifeevents">
+  <div style="margin-top:20px" class="slbl">Life Event Trigger Map</div>
+  <div class="tip" style="margin-bottom:14px"><strong>The best time to talk money is when life changes.</strong> A new job, a baby, a marriage, a home purchase — each is a financial event that creates anxiety. Your job is not to sell a product. Your job is to show up at the right moment and reduce that anxiety. Here is every trigger and exactly what to say.</div>
+  <div id="life-events-list"></div>
+</div>
+
+<!-- ═══════════════ REVIEW PANEL ═══════════════ -->
+<div class="panel" id="tab-review">
+  <div style="margin-top:20px" class="slbl">Sunday Reflection</div>
+  <div class="tip" style="margin-bottom:14px"><strong>The review is the ritual that separates advisors who grow from advisors who plateau.</strong> Most people reset without reflecting. Reflection reveals the pattern. The pattern reveals the block. The block is always the same one.</div>
+  <div id="past-reviews"></div>
+  <div class="card" id="review-form">
+    <div class="card-head"><div class="card-title">This Week's Review</div><span class="bdg bp">Mandatory on Sunday</span></div>
+    <div class="rq" style="margin-bottom:16px">
+      <div class="rq-txt">1. What was your score and do you think it was honest?</div>
+      <div class="rq-hint">If you had to argue against your own score — what would you say?</div>
+      <textarea class="nta" id="rev-q1" placeholder="My score was X%. I think it was / wasn't honest because..."></textarea>
+    </div>
+    <div class="rq" style="margin-bottom:16px">
+      <div class="rq-txt">2. What single activity did you avoid the most this week?</div>
+      <div class="rq-hint">Not "I was busy." Name the specific action. Referral ask? Partner call? Writing a post?</div>
+      <textarea class="nta" id="rev-q2" placeholder="I avoided... and the real reason was..."></textarea>
+    </div>
+    <div class="rq" style="margin-bottom:16px">
+      <div class="rq-txt">3. Name one person you should have called but didn't.</div>
+      <div class="rq-hint">This question stops the habit of calling easy clients and avoiding important ones.</div>
+      <textarea class="nta" id="rev-q3" placeholder="I should have called [name/type of person] because..."></textarea>
+    </div>
+    <div class="rq" style="margin-bottom:16px">
+      <div class="rq-txt">4. What is the one thing you will do differently next week?</div>
+      <div class="rq-hint">One specific action. Not a mindset shift. An action.</div>
+      <textarea class="nta" id="rev-q4" placeholder="Next week I will specifically..."></textarea>
+    </div>
+    <button class="btn btng" onclick="saveReview()">Save This Review</button>
+  </div>
+</div>
+
+<!-- ═══════════════ DATA MANAGEMENT PANEL ═══════════════ -->
+<div class="panel" id="tab-data">
+  <div style="margin-top:20px" class="slbl">Save & Backup Your Data</div>
+
+  <div class="card" style="border-color:rgba(0,232,122,.2)">
+    <div class="card-head">
+      <div class="card-title">⚠️ Important: How Your Data is Stored</div>
+    </div>
+    <div style="font-size:.95rem;color:var(--t1);line-height:1.8;margin-bottom:16px">
+      Your data currently lives in your <strong style="color:var(--y)">browser's localStorage</strong>. This means:
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      <div style="background:var(--r1);border:1px solid rgba(255,68,102,.25);border-radius:8px;padding:14px">
+        <div style="font-size:.88rem;font-weight:700;color:var(--r);margin-bottom:8px">❌ Data WILL be lost if you:</div>
+        <div style="font-size:.85rem;color:var(--t1);line-height:1.9">
+          • Clear browser history/cache<br>
+          • Use a different browser<br>
+          • Use a different device<br>
+          • Reinstall browser<br>
+          • Use Incognito mode
+        </div>
+      </div>
+      <div style="background:var(--g1);border:1px solid rgba(0,232,122,.2);border-radius:8px;padding:14px">
+        <div style="font-size:.88rem;font-weight:700;color:var(--g);margin-bottom:8px">✅ Data is SAFE if you:</div>
+        <div style="font-size:.85rem;color:var(--t1);line-height:1.9">
+          • Stay on same browser<br>
+          • Export backup weekly<br>
+          • Import backup on new device<br>
+          • Save the HTML file locally<br>
+          • Bookmark and use consistently
+        </div>
+      </div>
+    </div>
+    <div style="background:var(--y1);border:1px solid rgba(255,204,0,.25);border-radius:8px;padding:14px;font-size:.9rem;color:var(--t1);line-height:1.7">
+      <strong style="color:var(--y)">Recommended practice:</strong> Every Sunday when you close your week, also click "Download Backup File". Save it to Google Drive or WhatsApp it to yourself. Takes 10 seconds. Protects months of data.
+    </div>
+  </div>
+
+  <!-- OPTION 1: Download JSON file -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">💾 Option 1: Download Backup File</div>
+      <span class="bdg bg">RECOMMENDED</span>
+    </div>
+    <div style="font-size:.9rem;color:var(--t1);line-height:1.7;margin-bottom:14px">
+      Downloads a <strong style="color:var(--g)">.json backup file</strong> to your device. Contains your entire history, streak, reviews, notes, and settings. Save it to Google Drive, iCloud, or WhatsApp it to yourself.
+    </div>
+    <div style="background:var(--c2);border-radius:8px;padding:14px;margin-bottom:14px">
+      <div style="font-family:var(--mono);font-size:.75rem;color:var(--t2);margin-bottom:6px;letter-spacing:1px">BACKUP WILL INCLUDE:</div>
+      <div id="backup-summary" style="font-size:.88rem;color:var(--t1);line-height:1.9"></div>
+    </div>
+    <button class="btn btng btn-full" onclick="downloadBackup()">⬇️ Download Backup File Now</button>
+  </div>
+
+  <!-- OPTION 2: Restore from file -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">📂 Option 2: Restore from Backup File</div>
+      <span class="bdg bb">NEW DEVICE / BROWSER</span>
+    </div>
+    <div style="font-size:.9rem;color:var(--t1);line-height:1.7;margin-bottom:14px">
+      Select a previously downloaded backup file to restore all your data. Use this when switching devices or after clearing your browser.
+    </div>
+    <div style="background:var(--r1);border:1px solid rgba(255,68,102,.2);border-radius:7px;padding:12px;font-size:.85rem;color:var(--t1);margin-bottom:14px;line-height:1.6">
+      ⚠️ <strong>Warning:</strong> This will REPLACE your current data with the backup. If you have recent entries not in the backup, export them first.
+    </div>
+    <label style="display:block;padding:14px;border:2px dashed var(--ln2);border-radius:8px;text-align:center;cursor:pointer;transition:.2s;font-size:.9rem;color:var(--t2)" id="file-drop-zone" onmouseover="this.style.borderColor='var(--b)';this.style.color='var(--t1)'" onmouseout="this.style.borderColor='var(--ln2)';this.style.color='var(--t2)'">
+      📁 Click to select backup file (.json)<br>
+      <span style="font-size:.78rem;color:var(--t3)">or drag and drop here</span>
+      <input type="file" id="restore-file" accept=".json" style="display:none" onchange="restoreFromFile(this)">
+    </label>
+    <div id="restore-status" style="display:none;margin-top:10px;padding:12px;border-radius:7px;font-size:.88rem;line-height:1.6"></div>
+  </div>
+
+  <!-- OPTION 3: Copy/Paste JSON -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">📋 Option 3: Copy Data as Text</div>
+      <span class="bdg bp">MANUAL BACKUP</span>
+    </div>
+    <div style="font-size:.9rem;color:var(--t1);line-height:1.7;margin-bottom:14px">
+      Copy your data as text and paste it into any notes app, email, or document. Use Option 4 to paste it back.
+    </div>
+    <button class="btn btnd btn-full" onclick="copyDataText()">📋 Copy All Data to Clipboard</button>
+  </div>
+
+  <!-- OPTION 4: Paste JSON to restore -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">📥 Option 4: Paste Data to Restore</div>
+      <span class="bdg bp">MANUAL RESTORE</span>
+    </div>
+    <div style="font-size:.9rem;color:var(--t1);line-height:1.7;margin-bottom:12px">
+      Paste previously copied data here and click Restore.
+    </div>
+    <textarea id="paste-restore" class="nta" style="height:100px;font-size:.78rem" placeholder='Paste your backup data here (starts with {"version": ...) then click Restore below'></textarea>
+    <button class="btn btnd btn-full" style="margin-top:10px" onclick="restoreFromText()">🔁 Restore from Pasted Text</button>
+    <div id="paste-status" style="display:none;margin-top:10px;padding:12px;border-radius:7px;font-size:.88rem"></div>
+  </div>
+
+  <!-- OPTION 5: Save the HTML file itself -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">🗂️ Option 5: Save the App File</div>
+      <span class="bdg bo">OFFLINE USE</span>
+    </div>
+    <div style="font-size:.9rem;color:var(--t1);line-height:1.7;margin-bottom:12px">
+      Save this HTML file to your device and open it directly in your browser — no internet needed. Data still saves in browser localStorage for that file path.
+    </div>
+    <div style="background:var(--c2);border-radius:8px;padding:14px;font-size:.88rem;color:var(--t1);line-height:1.8">
+      <strong style="color:var(--b)">How to save:</strong><br>
+      • On Desktop: Press <kbd style="background:var(--c3);padding:2px 6px;border-radius:3px;font-family:var(--mono);font-size:.78rem">Ctrl+S</kbd> (Windows) or <kbd style="background:var(--c3);padding:2px 6px;border-radius:3px;font-family:var(--mono);font-size:.78rem">Cmd+S</kbd> (Mac)<br>
+      • Save as "DAS_v9.html" to your Desktop or Google Drive<br>
+      • Open the saved file directly — it works completely offline<br>
+      • <strong style="color:var(--y)">Important:</strong> Always open the SAME saved file, not a new download, so your data persists
+    </div>
+  </div>
+
+  <!-- DATA STATUS -->
+  <div class="card" style="border-color:var(--ln2)">
+    <div class="card-head">
+      <div class="card-title">📊 Current Data Status</div>
+    </div>
+    <div id="data-status" style="font-size:.9rem;color:var(--t1);line-height:2"></div>
+    <button class="btn btnd btn-full" style="margin-top:14px;background:var(--r1);color:var(--r);border-color:rgba(255,68,102,.2)" onclick="clearAllData()">🗑️ Clear ALL Data (cannot be undone)</button>
+  </div>
+</div>
+
+<!-- ═══════════════ SUNDAY REFLECTION GATE ═══════════════ -->
+<div class="reflect-overlay" id="reflect-gate">
+  <div class="reflect-box">
+    <div class="reflect-title">Before you reset — reflect.</div>
+    <div class="reflect-sub">You scored below 70% this week. Before the numbers disappear, name the real reason. One honest sentence. No one reads this except you.</div>
+    <div class="rq">
+      <div class="rq-txt">Why did you not hit 70% this week?</div>
+      <div class="rq-hint">Not circumstances. The honest internal reason.</div>
+      <textarea class="rq-input" id="gate-reason" placeholder="The real reason I didn't hit 70% was..."></textarea>
+    </div>
+    <div class="rq">
+      <div class="rq-txt">What will you do differently next week? (One specific action)</div>
+      <textarea class="rq-input" id="gate-action" placeholder="Next week I will specifically..."></textarea>
+    </div>
+    <div class="reflect-warn" id="reflect-warn">Please answer both questions honestly before continuing.</div>
+    <button class="btn-reflect" onclick="completeReflection()">Save & Reset Week</button>
+  </div>
+</div>
+
+<script src="marketing behaviour.js" defer></script>
+</body>
+</html>
